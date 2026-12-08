@@ -94,7 +94,7 @@ This starts:
 - **Streamlit UI** on `http://localhost:8501`
 
 ### Populate the vector database
-Once containers are running, trigger ingestion via the UI ("Re-index documents" expander) or the API:
+Once containers are running, trigger ingestion via the UI (sidebar → System Maintenance → Run Document Ingestion) or the API:
 ```bash
 curl -X POST http://localhost:8000/ingest
 ```
@@ -170,9 +170,47 @@ curl -X POST http://localhost:8000/ask \
 
 ---
 
-## Evaluation
+## Retrieval Benchmark (BEIR SciFact)
 
-Custom RAG evaluation metrics over 6 golden question/answer pairs (2 per access level):
+Four retrieval configurations evaluated on the [BEIR](https://github.com/beir-cellar/beir) SciFact test set (5,183 papers, 300 queries), using this repo's real chunker, embedder and Qdrant index.
+
+| Configuration | Recall@5 | Recall@10 | nDCG@10 | MRR@10 | Median latency (ms) | p95 latency (ms) |
+|---|---|---|---|---|---|---|
+| Dense only | 0.761 | 0.831 | 0.706 | 0.673 | 32 | 52 |
+| BM25 only | 0.728 | 0.771 | 0.655 | 0.623 | 42 | 63 |
+| Hybrid (RRF) | 0.775 | 0.841 | 0.715 | 0.682 | 72 | 110 |
+| Hybrid + reranker | 0.792 | 0.874 | 0.732 | 0.693 | 16,270 | 18,533 |
+
+**Findings**
+- Adding the cross-encoder reranker raised Recall@5 from 0.775 to 0.792 and Recall@10 from 0.841 to 0.874 over hybrid search alone.
+- Hybrid (dense + BM25 via RRF) beat dense-only on every metric, though by a small margin.
+- Reranking costs about 225x the latency of hybrid search on CPU (median 16.3 s vs 72 ms), so it suits offline or quality-critical use, not interactive use without a GPU.
+
+**Method**
+- Collection: `bench_scifact`, separate from the demo collection. All papers tagged `public`, queried at `public` clearance.
+- Each query retrieves 20 chunks, which are deduplicated to unique papers before scoring.
+- Latency is per query on a laptop CPU (11th Gen Intel Core i5-1135G7 @ 2.40 GHz, 16 GB RAM, no dedicated GPU), with models pre-loaded.
+
+**Limitations**
+- Differences of 1 to 3 points on 300 queries have not been tested for statistical significance.
+- The reranker only reorders the top 20 candidates from hybrid search.
+- BM25 uses a plain tokenizer (no stemming or stop-word removal), so its score is likely below tuned implementations.
+
+**Reproduce** (Qdrant must be running; the benchmark uses its own collection via `RAG_COLLECTION`)
+```bash
+pip install beir
+python scripts/benchmark/prepare_scifact.py
+python scripts/benchmark/index_scifact.py
+python scripts/benchmark/run_scifact.py
+```
+
+Raw results are saved in `benchmarks/`.
+
+---
+
+## Answer-Quality Evaluation (small, self-judged)
+
+Custom RAG evaluation metrics over 6 golden question/answer pairs (2 per access level). This is a small smoke test, not a benchmark:
 
 | Metric | Score | Description |
 |---|---|---|
@@ -180,7 +218,7 @@ Custom RAG evaluation metrics over 6 golden question/answer pairs (2 per access 
 | Answer Relevancy | 0.79 | Answer actually addresses what was asked |
 | Contextual Recall | 0.79 | Retrieved chunks contain the information needed to answer |
 
-*Scores measured with llama3.1:8b as judge. Raise faithfulness threshold to 0.7+ with a stronger judge (e.g. gpt-4o-mini).*
+*Scores measured with llama3.1:8b as judge, which is also the generator. Raise the faithfulness threshold to 0.7+ with a stronger judge (e.g. gpt-4o-mini).*
 
 Run evals:
 ```bash
@@ -217,8 +255,10 @@ rag-system/
 │   ├── generation/     # Generator abstraction, OllamaGenerator, RAG pipeline
 │   ├── evaluation/     # Faithfulness, relevancy, recall metrics
 │   └── main.py         # FastAPI application
+├── benchmarks/         # Saved SciFact benchmark results (md + json)
 ├── data/               # Sample documents (PDF, HTML, Markdown)
 ├── scripts/
+│   ├── benchmark/      # SciFact download, indexing and evaluation scripts
 │   ├── run_ingestion_pipeline.py
 │   ├── ask.py          # Interactive CLI demo
 │   └── golden_questions.json
@@ -226,6 +266,7 @@ rag-system/
 ├── .github/workflows/  # GitHub Actions CI
 ├── Dockerfile
 ├── docker-compose.yml
+├── LICENSE
 └── requirements.txt
 ```
 
@@ -240,6 +281,12 @@ The `Generator` abstraction in `app/generation/base.py` makes this a one-file ad
 3. Swap the import in `app/generation/rag_pipeline.py`
 
 No other code changes needed.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
 
 ---
 
