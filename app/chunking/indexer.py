@@ -12,9 +12,9 @@ from qdrant_client.models import Distance, PointStruct, VectorParams
 
 from app.chunking.embedder import EMBEDDING_DIMENSION, embed_texts
 from app.core.models import Chunk
-
-COLLECTION_NAME = "rag_chunks"
 import os
+COLLECTION_NAME = os.getenv("RAG_COLLECTION", "rag_chunks")
+
 QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
 
 _client: QdrantClient | None = None

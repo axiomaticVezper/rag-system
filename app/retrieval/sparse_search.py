@@ -6,9 +6,8 @@ so we fetch all chunks from Qdrant via scroll(), build an in-memory index,
 and search that. RBAC filtering happens post-scoring here (Qdrant has no
 role in BM25's ranking), unlike dense_search's native pre-filtering.
 
-Known simplification: the index rebuilds on every call. Fine for a small
-corpus; a production system would cache/persist it and rebuild only on
-new data.
+The index is cached between calls and rebuilt only when the collection's
+chunk count changes (e.g. after /ingest).
 """
 
 from __future__ import annotations
@@ -58,6 +57,21 @@ def _fetch_all_chunks() -> list[dict]:
     ]
 
 
+_cache: dict = {"key": None, "chunks": [], "bm25": None}
+
+
+def _get_index() -> tuple[list[dict], BM25Okapi | None]:
+    """Build the BM25 index once and reuse it until the collection's size changes."""
+    client = _get_client()
+    count = client.count(collection_name=COLLECTION_NAME, exact=True).count
+    key = (COLLECTION_NAME, count)
+    if _cache["key"] != key:
+        chunks = _fetch_all_chunks()
+        bm25 = BM25Okapi([_tokenize(c["content"]) for c in chunks]) if chunks else None
+        _cache.update(key=key, chunks=chunks, bm25=bm25)
+    return _cache["chunks"], _cache["bm25"]
+
+
 def sparse_search(
     query: str,
     user_clearance: AccessLevel,
@@ -68,14 +82,11 @@ def sparse_search(
     access levels. Returns the same dict shape as dense_search, with a
     'score' field (BM25 score, not directly comparable to cosine similarity).
     """
-    all_chunks = _fetch_all_chunks()
-    if not all_chunks:
+    all_chunks, bm25 = _get_index()
+    if not all_chunks or bm25 is None:
         return []
 
     allowed_levels = set(_allowed_levels_for(user_clearance))
-
-    tokenized_corpus = [_tokenize(chunk["content"]) for chunk in all_chunks]
-    bm25 = BM25Okapi(tokenized_corpus)
 
     tokenized_query = _tokenize(query)
     scores = bm25.get_scores(tokenized_query)
