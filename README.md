@@ -222,7 +222,7 @@ rag-system/
 │   ├── run_ingestion_pipeline.py
 │   ├── ask.py          # Interactive CLI demo
 │   └── golden_questions.json
-├── tests/              # Full test suite (47 tests)
+├── tests/              # Full test suite (50 tests; 41 run in CI)
 ├── .github/workflows/  # GitHub Actions CI
 ├── Dockerfile
 ├── docker-compose.yml
