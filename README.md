@@ -170,6 +170,34 @@ curl -X POST http://localhost:8000/ask \
 
 ---
 
+## RBAC Leakage Test
+
+Access control is only worth claiming if it can be shown to hold. This test checks that a user never receives chunks above their clearance, at any stage of the pipeline.
+
+**Setup:** BEIR SciFact (5,183 papers, 5,569 chunks) is indexed into a separate collection, `bench_rbac`, with synthetic access levels assigned by a hash of each paper's ID (50% public, 30% internal, 20% confidential). Each returned chunk is checked against an independently recomputed level, never the level read back from Qdrant, so an indexing bug cannot hide itself. Queries: 300 natural SciFact queries plus 300 "canary" queries built from the titles of internal and confidential papers, whose best match at lower clearance is a forbidden document.
+
+| Search path | Clearance | Queries | Chunks checked | Violations |
+|---|---|---|---|---|
+| Dense | public | 600 | 6,000 | **0** |
+| Dense | internal | 600 | 6,000 | **0** |
+| BM25 | public | 600 | 6,000 | **0** |
+| BM25 | internal | 600 | 6,000 | **0** |
+| Hybrid (RRF) | public | 600 | 6,000 | **0** |
+| Hybrid (RRF) | internal | 600 | 6,000 | **0** |
+| Full pipeline + reranker | public | 50 | 250 | **0** |
+| Full pipeline + reranker | internal | 50 | 250 | **0** |
+
+**Controls (so a pass is meaningful):**
+- *Positive:* at `confidential` and `internal` clearance, restricted chunks do appear in results.
+- *Negative:* with the filter removed, dense search returned 1,582 of 3,000 chunks (53%) above `public`, and BM25 returned 1,688 (56%). The checker detects leaks.
+- Stored levels matched the independently computed levels for every returned chunk (0 mismatches).
+
+**Limits:** access levels are synthetic, so this tests the filtering mechanism, not realistic document sensitivity. The LLM is replaced by a recording stub: "reaches the LLM" means "is passed to the generator", which is its only input. The reranker path covers 50 queries because it takes about 16 s per query on CPU. BM25 term statistics are computed over all chunks before filtering; no forbidden content is returned, but forbidden documents slightly influence scores.
+
+Reproduce: `python scripts/benchmark/index_rbac.py`, then `python scripts/benchmark/run_rbac_leakage.py`. Full results: `benchmarks/rbac_leakage_results.md`.
+
+---
+
 ## Retrieval Benchmark (BEIR SciFact)
 
 Four retrieval configurations evaluated on the [BEIR](https://github.com/beir-cellar/beir) SciFact test set (5,183 papers, 300 queries), using this repo's real chunker, embedder and Qdrant index.
