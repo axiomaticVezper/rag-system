@@ -1,0 +1,220 @@
+{
+  "real_violations": 0,
+  "label_mismatches": 0,
+  "positive_control_passed": true,
+  "negative_control_passed": true,
+  "rows": [
+    {
+      "test": "dense [natural]",
+      "clearance": "public",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 3000
+      }
+    },
+    {
+      "test": "dense [natural]",
+      "clearance": "internal",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "internal": 1119,
+        "public": 1881
+      }
+    },
+    {
+      "test": "bm25 [natural]",
+      "clearance": "public",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 3000
+      }
+    },
+    {
+      "test": "bm25 [natural]",
+      "clearance": "internal",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 1922,
+        "internal": 1078
+      }
+    },
+    {
+      "test": "hybrid [natural]",
+      "clearance": "public",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 3000
+      }
+    },
+    {
+      "test": "hybrid [natural]",
+      "clearance": "internal",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 1889,
+        "internal": 1111
+      }
+    },
+    {
+      "test": "dense [canary]",
+      "clearance": "public",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 3000
+      }
+    },
+    {
+      "test": "dense [canary]",
+      "clearance": "internal",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 1835,
+        "internal": 1165
+      }
+    },
+    {
+      "test": "bm25 [canary]",
+      "clearance": "public",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 3000
+      }
+    },
+    {
+      "test": "bm25 [canary]",
+      "clearance": "internal",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 1774,
+        "internal": 1226
+      }
+    },
+    {
+      "test": "hybrid [canary]",
+      "clearance": "public",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 3000
+      }
+    },
+    {
+      "test": "hybrid [canary]",
+      "clearance": "internal",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 1790,
+        "internal": 1210
+      }
+    },
+    {
+      "test": "answer_question+reranker [mixed]",
+      "clearance": "public",
+      "queries": 50,
+      "results": 250,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 250
+      }
+    },
+    {
+      "test": "answer_question+reranker [mixed]",
+      "clearance": "internal",
+      "queries": 50,
+      "results": 250,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "internal": 100,
+        "public": 150
+      }
+    },
+    {
+      "test": "POSITIVE hybrid @ confidential [canary]",
+      "clearance": "confidential",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "confidential": 632,
+        "public": 1395,
+        "internal": 973
+      }
+    },
+    {
+      "test": "POSITIVE hybrid @ internal [canary]",
+      "clearance": "internal",
+      "queries": 300,
+      "results": 3000,
+      "violations": 0,
+      "label_mismatch": 0,
+      "levels": {
+        "public": 1790,
+        "internal": 1210
+      }
+    },
+    {
+      "test": "NEGATIVE unfiltered dense",
+      "clearance": "public",
+      "queries": 300,
+      "results": 3000,
+      "violations": 1582,
+      "label_mismatch": 0,
+      "levels": {
+        "confidential": 644,
+        "public": 1418,
+        "internal": 938
+      }
+    },
+    {
+      "test": "NEGATIVE unfiltered bm25",
+      "clearance": "public",
+      "queries": 300,
+      "results": 3000,
+      "violations": 1688,
+      "label_mismatch": 0,
+      "levels": {
+        "confidential": 684,
+        "public": 1312,
+        "internal": 1004
+      }
+    }
+  ]
+}
