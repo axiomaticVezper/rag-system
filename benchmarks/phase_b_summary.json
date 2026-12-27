@@ -1,0 +1,12 @@
+{
+  "questions": 100,
+  "faithfulness": 0.942,
+  "answer_relevancy": 0.861,
+  "low_confidence_answers": 43,
+  "answer_relevancy_excluding_low_confidence": 0.833,
+  "faithfulness_excluding_low_confidence": 0.938,
+  "generator": "qwen/qwen3.8-27b",
+  "judge": "openai/gpt-oss-120b",
+  "seed": 42,
+  "top_k": 5
+}
