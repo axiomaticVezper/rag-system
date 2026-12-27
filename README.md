@@ -236,22 +236,30 @@ Raw results are saved in `benchmarks/`.
 
 ---
 
-## Answer-Quality Evaluation (small, self-judged)
+## Answer quality: faithfulness and relevancy
 
-Custom RAG evaluation metrics over 6 golden question/answer pairs (2 per access level). This is a small smoke test, not a benchmark:
+Evaluated on 100 SciFact test claims (fixed seed 42), using hybrid retrieval with reranking and the top 5 chunks. The judge is a different model from the generator.
 
-| Metric | Score | Description |
+| Metric | All 100 claims | 57 answers with confidence ≥ 0.3 |
 |---|---|---|
-| Faithfulness | 0.67 | Answer only contains claims supported by retrieved chunks |
-| Answer Relevancy | 0.79 | Answer actually addresses what was asked |
-| Contextual Recall | 0.79 | Retrieved chunks contain the information needed to answer |
+| Faithfulness | 0.942 | 0.938 |
+| Answer relevancy | 0.861 | 0.833 |
 
-*Scores measured with llama3.1:8b as judge, which is also the generator. Raise the faithfulness threshold to 0.7+ with a stronger judge (e.g. gpt-4o-mini).*
+43 of 100 answers were low confidence (self-reported by the generator, below 0.3).
 
-Run evals:
-```bash
-pytest tests/test_evaluation.py -v -s
-```
+- **Generator:** `qwen/qwen3.8-27b` on Groq (reasoning off, temperature 0)
+- **Judge:** `openai/gpt-oss-120b` on Groq (reasoning medium, temperature 0)
+- **Run dates:** December 2026
+
+### Limits
+
+- These scores describe the pipeline with a hosted generator, not the default local model.
+- Answers saying the context is insufficient can still score high on faithfulness.
+- SciFact inputs are claims rather than questions, which may affect answer relevancy.
+- The judge is an LLM, not a frontier model, and its verdicts were not checked against human labels.
+- Single run with no confidence intervals. Contextual recall was not measured.
+
+Reproduce with `python scripts/phase_b/run_faithfulness.py` (needs `GROQ_API_KEY` and the indexed `bench_scifact` collection).
 
 ---
 
