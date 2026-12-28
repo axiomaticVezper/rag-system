@@ -4,6 +4,18 @@ A production-grade **Retrieval-Augmented Generation (RAG)** system built from sc
 
 ---
 
+## Results at a glance
+
+| What was tested | Result | Honest limit |
+|---|---|---|
+| [Retrieval quality](#retrieval-benchmark-beir-scifact) (BEIR SciFact, 300 queries) | Hybrid + reranker reaches Recall@10 of **0.874**, up from 0.831 for dense-only. The reranker costs about 225x the latency on CPU. | Gaps of 1 to 3 points are not significance-tested. |
+| [Access-control leakage](#rbac-leakage-test) (600 queries per search path, 3 search paths plus the full pipeline) | **0 violations** at every stage. With the filter removed, 53% to 56% of results leaked, so the test can detect leaks. | Access levels are synthetic, so this tests the filter mechanism, not real document sensitivity. |
+| [Answer quality](#answer-quality-faithfulness-and-relevancy) (100 claims, separate free judge model) | Faithfulness **0.938** on the 57 confident answers (0.942 over all 100). | 43 of 100 answers were low-confidence refusals, and the judge made errors in a manual spot check. |
+
+Every result has a script in the repo that reproduces it.
+
+---
+
 ## Architecture
 
 ```
