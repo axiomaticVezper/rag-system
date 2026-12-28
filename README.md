@@ -240,6 +240,10 @@ Raw results are saved in `benchmarks/`.
 
 Evaluated on 100 SciFact test claims (fixed seed 42), using hybrid retrieval with reranking and the top 5 chunks. The judge is a different model from the generator.
 
+- **Generator:** `qwen/qwen3.8-27b` on Groq (reasoning off, temperature 0)
+- **Judge:** `openai/gpt-oss-120b` on Groq (reasoning medium, temperature 0)
+- **Run dates:** December 2026
+
 | Metric | All 100 claims | 57 answers with confidence ≥ 0.3 |
 |---|---|---|
 | Faithfulness | 0.942 | 0.938 |
@@ -247,16 +251,15 @@ Evaluated on 100 SciFact test claims (fixed seed 42), using hybrid retrieval wit
 
 43 of 100 answers were low confidence (self-reported by the generator, below 0.3).
 
-- **Generator:** `qwen/qwen3.8-27b` on Groq (reasoning off, temperature 0)
-- **Judge:** `openai/gpt-oss-120b` on Groq (reasoning medium, temperature 0)
-- **Run dates:** December 2026
+**Reading these numbers:** refusals ("the chunks do not contain this") cannot contain an unsupported claim, so they score high on faithfulness by construction. 0.942 is therefore not a hallucination rate, and the 0.938 on the 57 confident answers is the more informative figure. For the 43 low-confidence answers, the gold paper was in the retrieved chunks for 31 and missed for 12 (57 confident answers: 55 of 57 retrieved). This is a paper-level match, not a check that the deciding sentence was retrieved.
 
-### Limits
+**Judge spot check:** of the 5 lowest-scoring answers (7 flagged claims), I checked 4 flags by hand against the full chunks. 3 were judge errors and 1 was correct (a wrong refusal by the generator); the other 3 could not be confirmed. The sample is small and covers only the lowest scorers, so errors in the other direction were not tested. The judge prompt does not include the question, so short answers such as "the statement is false" cannot be verified and can be marked unsupported.
 
+**Limitations**
 - These scores describe the pipeline with a hosted generator, not the default local model.
 - Answers saying the context is insufficient can still score high on faithfulness.
 - SciFact inputs are claims rather than questions, which may affect answer relevancy.
-- The judge is an LLM, not a frontier model, and its verdicts were not checked against human labels.
+- The judge is an LLM, not a frontier model. Its verdicts were spot-checked by hand on a few answers (see above), not validated against human labels at scale.
 - Single run with no confidence intervals. Contextual recall was not measured.
 
 Reproduce with `python scripts/phase_b/run_faithfulness.py` (needs `GROQ_API_KEY` and the indexed `bench_scifact` collection).
@@ -291,10 +294,11 @@ rag-system/
 │   ├── generation/     # Generator abstraction, OllamaGenerator, RAG pipeline
 │   ├── evaluation/     # Faithfulness, relevancy, recall metrics
 │   └── main.py         # FastAPI application
-├── benchmarks/         # Saved SciFact benchmark results (md + json)
+├── benchmarks/         # Saved benchmark results (SciFact, RBAC leakage, answer quality)
 ├── data/               # Sample documents (PDF, HTML, Markdown)
 ├── scripts/
-│   ├── benchmark/      # SciFact download, indexing and evaluation scripts
+│   ├── benchmark/      # SciFact and RBAC leakage: download, indexing, evaluation scripts
+│   ├── phase_b/        # Faithfulness and relevancy eval with a free hosted judge (Groq)
 │   ├── run_ingestion_pipeline.py
 │   ├── ask.py          # Interactive CLI demo
 │   └── golden_questions.json
